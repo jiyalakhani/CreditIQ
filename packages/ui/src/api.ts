@@ -1,4 +1,4 @@
-import type { Decision, RawApplicant, Segment } from '@creditiq/shared';
+import type { Decision, ManualApplicantInput, RawApplicant, Segment } from '@creditiq/shared';
 
 export interface PersonaSummary {
   id: string;
@@ -31,6 +31,18 @@ export async function submitDecision(applicantId: string): Promise<Decision> {
   });
   if (!res.ok) {
     throw new Error(`Failed to submit decision: ${res.status} ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function submitManualDecision(input: ManualApplicantInput): Promise<Decision> {
+  const res = await fetch('/api/decisions/manual', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to submit application: ${res.status} ${res.statusText}`);
   }
   return res.json();
 }
