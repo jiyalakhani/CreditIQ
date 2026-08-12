@@ -72,6 +72,42 @@ export interface RawApplicant {
   loan_purpose: LoanPurpose;
 }
 
+/** Curated wire shape for the manual-intake form (packages/ui) → API (packages/api).
+ *  A subset of RawApplicant's fields — the rest are defaulted server-side, see
+ *  packages/api/src/manualIntake.ts. */
+export interface ManualApplicantInput {
+  requested_product: Product;
+  applicant_name?: string;
+  requested_amount: number;
+  requested_tenure_months: number;
+  loan_purpose: LoanPurpose;
+  applicant_age_years: number;
+  bureau_score: number | null;
+  num_tradelines: number;
+  credit_history_age_months: number;
+  live_overdue_amount: number;
+  max_dpd_12m: number;
+  suit_filed: boolean;
+  settlement_last_24m: boolean;
+  credit_utilization_pct_current: number;
+  credit_utilization_pct_3m_ago: number;
+  num_enquiries_30d: number;
+  num_distinct_lenders_30d: number;
+  existing_monthly_obligations: number;
+  avg_monthly_bank_inflow_6m: number;
+  bank_inflow_volatility_pct: number;
+  insufficient_funds_bounce_count_6m: number;
+  employer_category?: EmployerCategory;
+  epfo_employment_vintage_months?: number;
+  salary_avg_monthly_credit?: number;
+  salary_stability_pct?: number;
+  gst_registration_vintage_months?: number;
+  gst_late_filings_12m?: number;
+  declared_annual_turnover?: number;
+  business_avg_monthly_inflow?: number;
+  business_volatility_pct?: number;
+}
+
 /** The frozen 38-field contract (spec §2). Raw fields + 6 derived fields. */
 export interface FeatureVector extends RawApplicant {
   drv_income_verified: number;

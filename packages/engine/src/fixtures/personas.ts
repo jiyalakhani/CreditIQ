@@ -52,13 +52,21 @@ export interface Persona {
    * demonstrates without breaking the test suite.
    */
   expectedReasonCode?: string;
+  /** Borrower-facing name, shown in the lender intake flow instead of the internal label. */
+  displayName?: string;
+  /** One-line borrower description shown on the intake card. */
+  occupation?: string;
+  /** Curated subset surfaced in the lender intake flow; other personas remain test-only. */
+  featured?: boolean;
   raw: RawApplicant;
 }
 
 export const PERSONAS: Persona[] = [
   {
     id: 'demo-1-salaried-clean', label: 'Demo Case 1: Salaried, clean → full approval', segment: 'A',
-    expectedOutcome: 'approve', expectedGrade: 'A1', raw: baseA({ applicant_id: 'demo-1-salaried-clean' }),
+    expectedOutcome: 'approve', expectedGrade: 'A1',
+    displayName: 'Priya Sharma', occupation: 'Senior Analyst, State Bank of India', featured: true,
+    raw: baseA({ applicant_id: 'demo-1-salaried-clean' }),
   },
   {
     id: 'a-clean-mid-grade', label: 'Salaried, mid-grade, partial reduction', segment: 'A', expectedOutcome: 'approve',
@@ -72,6 +80,7 @@ export const PERSONAS: Persona[] = [
   {
     id: 'demo-2-msme-poor-gst', label: 'Demo Case 2: MSME, clean bureau, poor GST filing → reduced limit',
     segment: 'D', expectedOutcome: 'approve', expectedGrade: 'B2',
+    displayName: 'Rajesh Kumar', occupation: 'Proprietor, Kumar Textiles (GST registered)', featured: true,
     raw: baseD({
       applicant_id: 'demo-2-msme-poor-gst',
       gst_filing_profile: { late_filings_12m: 7, total_filings_12m: 12 },
@@ -89,6 +98,7 @@ export const PERSONAS: Persona[] = [
   {
     id: 'demo-3-live-overdue', label: 'Demo Case 3: Live overdue → gate reject', segment: 'A',
     expectedOutcome: 'reject', expectedGrade: null, expectedReasonCode: 'BUR_LIVE_OVERDUE',
+    displayName: 'Amit Verma', occupation: 'Operations Manager, mid-size logistics firm', featured: true,
     raw: baseA({ applicant_id: 'demo-3-live-overdue', live_overdue_amount: 5000 }),
   },
   {
