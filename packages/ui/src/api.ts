@@ -1,13 +1,22 @@
-import type { Decision } from '@creditiq/shared';
+import type { Decision, RawApplicant, Segment } from '@creditiq/shared';
 
 export interface PersonaSummary {
   id: string;
   label: string;
-  segment: 'A' | 'D';
+  segment: Segment;
+  displayName?: string;
+  occupation?: string;
+  featured: boolean;
+  intake: RawApplicant;
 }
 
-export async function fetchPersonas(): Promise<PersonaSummary[]> {
-  const res = await fetch('/api/personas');
+export async function fetchPersonas(params: { product?: string; featuredOnly?: boolean } = {}): Promise<PersonaSummary[]> {
+  const query = new URLSearchParams();
+  if (params.product) query.set('product', params.product);
+  if (params.featuredOnly) query.set('featured', 'true');
+  const suffix = query.toString() ? `?${query}` : '';
+
+  const res = await fetch(`/api/personas${suffix}`);
   if (!res.ok) {
     throw new Error(`Failed to load applicants: ${res.status} ${res.statusText}`);
   }
