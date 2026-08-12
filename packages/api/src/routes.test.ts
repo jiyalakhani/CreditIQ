@@ -146,5 +146,6 @@ describe('routes', () => {
     assert.strictEqual(res.status, 200);
     assert.ok(res.body.outcome === 'approve' || res.body.outcome === 'reject');
     assert.ok(Array.isArray(res.body.reason_codes));
+    assert.ok(res.body.applicant_id.startsWith('manual-applicant-'));
   });
 });
