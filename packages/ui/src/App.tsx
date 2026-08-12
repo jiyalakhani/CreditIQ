@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
-import type { Decision } from '@creditiq/shared';
+import type { Decision, ManualApplicantInput } from '@creditiq/shared';
 import { LoanTypeStep, type LoanProduct } from './components/LoanTypeStep.js';
+import { IntakeModeStep } from './components/IntakeModeStep.js';
 import { BorrowerIntake } from './components/BorrowerIntake.js';
+import { ManualIntakeForm } from './components/ManualIntakeForm.js';
 import { DecisionPanel } from './components/DecisionPanel.js';
 import { ReasonCodesList } from './components/ReasonCodesList.js';
 import { WaterfallTrace } from './components/WaterfallTrace.js';
-import { fetchPersonas, submitDecision, type PersonaSummary } from './api.js';
+import { fetchPersonas, submitDecision, submitManualDecision, type PersonaSummary } from './api.js';
 
-type Step = 'loan-type' | 'intake' | 'decision';
+type Step = 'loan-type' | 'mode' | 'intake' | 'manual-intake' | 'decision';
+type Mode = 'sample' | 'manual' | null;
 
 export default function App() {
   const [step, setStep] = useState<Step>('loan-type');
   const [product, setProduct] = useState<LoanProduct | null>(null);
+  const [mode, setMode] = useState<Mode>(null);
   const [personas, setPersonas] = useState<PersonaSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [decision, setDecision] = useState<Decision | null>(null);
@@ -19,7 +23,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!product) return;
+    if (!product || mode !== 'sample') return;
     fetchPersonas({ product, featuredOnly: true })
       .then((list) => {
         setPersonas(list);
@@ -32,13 +36,19 @@ export default function App() {
             : 'Could not load applicants.',
         ),
       );
-  }, [product]);
+  }, [product, mode]);
 
   function handleLoanType(p: LoanProduct) {
     setError(null);
     setDecision(null);
     setProduct(p);
-    setStep('intake');
+    setStep('mode');
+  }
+
+  function handleModeChoice(m: 'sample' | 'manual') {
+    setError(null);
+    setMode(m);
+    setStep(m === 'sample' ? 'intake' : 'manual-intake');
   }
 
   async function handleEvaluate() {
@@ -56,9 +66,24 @@ export default function App() {
     }
   }
 
+  async function handleManualEvaluate(input: ManualApplicantInput) {
+    setEvaluating(true);
+    setError(null);
+    try {
+      const result = await submitManualDecision(input);
+      setDecision(result);
+      setStep('decision');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to evaluate application.');
+    } finally {
+      setEvaluating(false);
+    }
+  }
+
   function restart() {
     setStep('loan-type');
     setProduct(null);
+    setMode(null);
     setPersonas([]);
     setSelectedId(null);
     setDecision(null);
@@ -73,6 +98,8 @@ export default function App() {
 
       {step === 'loan-type' && <LoanTypeStep onSelect={handleLoanType} />}
 
+      {step === 'mode' && <IntakeModeStep onChoose={handleModeChoice} onBack={restart} />}
+
       {step === 'intake' && (
         <BorrowerIntake
           personas={personas}
@@ -84,10 +111,14 @@ export default function App() {
         />
       )}
 
+      {step === 'manual-intake' && product && (
+        <ManualIntakeForm product={product} onSubmit={handleManualEvaluate} onBack={restart} evaluating={evaluating} />
+      )}
+
       {step === 'decision' && decision && (
         <>
           <button
-            onClick={() => setStep('intake')}
+            onClick={() => setStep(mode === 'sample' ? 'intake' : 'manual-intake')}
             style={{ font: 'inherit', cursor: 'pointer', marginBottom: '0.75rem' }}
           >
             ← Back to applicant details
