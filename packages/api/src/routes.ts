@@ -3,6 +3,17 @@ import { decide } from '@creditiq/engine';
 import { PERSONAS } from '@creditiq/engine/src/fixtures/personas.js';
 import type { Db } from './db.js';
 import { saveDecision, getDecision, listDecisions } from './repository.js';
+import { buildRawApplicantFromManualInput } from './manualIntake.js';
+import type { ManualApplicantInput } from '@creditiq/shared';
+
+function slugify(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || 'applicant';
+}
 
 export function createApp(db: Db): Express {
   const app = express();
@@ -52,6 +63,15 @@ export function createApp(db: Db): Express {
   app.get('/api/decisions', (req, res) => {
     const limit = Number(req.query.limit) || 20;
     res.json(listDecisions(db, limit));
+  });
+
+  app.post('/api/decisions/manual', (req, res) => {
+    const input = req.body as ManualApplicantInput;
+    const applicantId = `manual-${slugify(input.applicant_name ?? '')}-${Date.now()}`;
+    const raw = buildRawApplicantFromManualInput(input, applicantId);
+    const decision = decide(raw);
+    saveDecision(db, decision);
+    res.json(decision);
   });
 
   return app;
