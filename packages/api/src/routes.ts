@@ -67,7 +67,7 @@ export function createApp(db: Db): Express {
 
   app.post('/api/decisions/manual', (req, res) => {
     const input = req.body as ManualApplicantInput;
-    const applicantId = `manual-${slugify(input.applicant_name ?? '')}-${Date.now()}`;
+    const applicantId = `manual-${slugify(typeof input.applicant_name === 'string' ? input.applicant_name : '')}-${Date.now()}`;
     const raw = buildRawApplicantFromManualInput(input, applicantId);
     const decision = decide(raw);
     saveDecision(db, decision);

@@ -114,4 +114,37 @@ describe('routes', () => {
     assert.strictEqual(res.body.outcome, 'reject');
     assert.strictEqual(res.body.reason_codes[0].code, 'VAL_SCHEMA_INVALID');
   });
+
+  it('POST /api/decisions/manual with a non-string applicant_name (e.g., number) does not crash with 500, returns valid decision', async () => {
+    const res = await request(app).post('/api/decisions/manual').send({
+      requested_product: 'personal_loan',
+      applicant_name: 42, // number instead of string
+      requested_amount: 500000,
+      requested_tenure_months: 36,
+      loan_purpose: 'other',
+      applicant_age_years: 30,
+      bureau_score: 780,
+      num_tradelines: 4,
+      credit_history_age_months: 60,
+      live_overdue_amount: 0,
+      max_dpd_12m: 0,
+      suit_filed: false,
+      settlement_last_24m: false,
+      credit_utilization_pct_current: 25,
+      credit_utilization_pct_3m_ago: 28,
+      num_enquiries_30d: 1,
+      num_distinct_lenders_30d: 1,
+      existing_monthly_obligations: 4000,
+      avg_monthly_bank_inflow_6m: 80000,
+      bank_inflow_volatility_pct: 5,
+      insufficient_funds_bounce_count_6m: 0,
+      employer_category: 'govt_psu_listed',
+      epfo_employment_vintage_months: 48,
+      salary_avg_monthly_credit: 82000,
+      salary_stability_pct: 95,
+    });
+    assert.strictEqual(res.status, 200);
+    assert.ok(res.body.outcome === 'approve' || res.body.outcome === 'reject');
+    assert.ok(Array.isArray(res.body.reason_codes));
+  });
 });
