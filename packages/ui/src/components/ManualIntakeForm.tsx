@@ -282,6 +282,7 @@ export function ManualIntakeForm({
           <input
             style={inputStyle}
             type="number"
+            step="any"
             min={0}
             max={100}
             required
@@ -293,6 +294,7 @@ export function ManualIntakeForm({
           <input
             style={inputStyle}
             type="number"
+            step="any"
             min={0}
             max={100}
             required
@@ -346,6 +348,7 @@ export function ManualIntakeForm({
           <input
             style={inputStyle}
             type="number"
+            step="any"
             min={0}
             required
             value={form.bank_inflow_volatility_pct}
@@ -403,6 +406,7 @@ export function ManualIntakeForm({
               <input
                 style={inputStyle}
                 type="number"
+                step="any"
                 min={0}
                 max={100}
                 required
@@ -459,6 +463,7 @@ export function ManualIntakeForm({
               <input
                 style={inputStyle}
                 type="number"
+                step="any"
                 min={0}
                 required
                 value={form.business_volatility_pct}
